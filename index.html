@@ -22,10 +22,10 @@ const compararNomes=(a,b)=>String(a.nome||'').localeCompare(String(b.nome||''),'
 function productOptions(p){
  if(Array.isArray(p.variacoes))return p.variacoes.map(v=>({nome:String(v.nome||v.opcao||'Opção'),preco:Number(v.preco)})).filter(v=>Number.isFinite(v.preco));
  if(typeof p.variacoes==='string'&&p.variacoes.trim())return p.variacoes.split(/\n|;/).map(line=>{const parts=line.split('|');return{nome:(parts[0]||'Opção').trim(),preco:Number(String(parts[1]||'').replace(',','.'))}}).filter(v=>Number.isFinite(v.preco));
- const text=[p.cores,p.descricao].filter(Boolean).join(' · ');
+ const text=p.cores||'';
  const found=[];const re=/([^·;]{3,70}?)\s+R\$\s*([0-9]+(?:[.,][0-9]{2})?)/g;let m;
  while((m=re.exec(text))){const nome=m[1].replace(/^Cores:\s*/i,'').trim();const preco=Number(m[2].replace(',','.'));if(nome&&Number.isFinite(preco)&&!/consultar/i.test(nome))found.push({nome,preco})}
- return found.length>1?found:[];
+ const unique=[];const seen=new Set();for(const o of found){const key=o.nome.toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]/g,'')+'|'+o.preco;if(!seen.has(key)){seen.add(key);unique.push(o)}}return unique.length>1?unique:[];
 }
 function openProduct(p){
  const options=productOptions(p);let chosen=options[0]||null;
